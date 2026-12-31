@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>寄愿 · 国风祝福工坊</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/brush.js"></script>
+<script defer src="assets/art.js"></script>
+<script defer src="rules.js"></script>
+<script defer src="catalog.js"></script>
+<script defer src="share.js"></script>
+<script defer src="renderer.js"></script>
+<script defer src="player.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#b53930" stroke="#fffaf2" stroke-width="1.1" stroke-linejoin="round"><path d="M2 9l22 11 1 13-9-8z" /><path d="M16 25l12-10 13-2-16 20z" fill="#d75a45"/><path d="M16 25L46 4 25 33zM16 25l-4 17 13-9zM16 25 1 30l11 1 0 11z"/></g></svg>
+    寄愿<span>国风祝福工坊</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="saved"><i data-icon="cloud"></i><span id="saved">已保存到本地</span></div>
+  <button id="undo" title="撤销" aria-label="撤销" disabled><i data-icon="undo"></i></button>
+  <button id="redo" title="重做" aria-label="重做" disabled><i data-icon="redo"></i></button>
+  <div class="sep"></div>
+  <button id="import" title="导入 JSON"><i data-icon="folder"></i><span>导入</span></button>
+  <button id="preview" class="outline"><i data-icon="eye"></i>预览</button>
+  <button id="send" class="primary"><i data-icon="send"></i>生成祝福</button>
+</header>
+<main>
+  <section class="desk">
+    <div class="stage">
+      <canvas width="720" height="1280" id="scene" aria-label="祝福贺卡"></canvas>
+      <button id="open" class="open"></button>
+      <button class="exit" id="exit" title="返回编辑"><i data-icon="close"></i></button>
+      <button id="sound" title="音乐开关"><i data-icon="music"></i></button>
+    </div>
+    <div class="player">
+      <button id="play" title="播放" aria-label="播放"></button>
+      <time id="now">00:00</time>
+      <input type="range" id="seek" aria-label="预览进度" min="0" step="0.01" value="0">
+      <time id="total"></time>
+      <button id="expand" title="沉浸预览" aria-label="沉浸预览"><i data-icon="expand"></i></button>
+    </div>
+    <button id="diy" hidden>我也来制作</button>
+  </section>
+  <aside>
+    <nav>
+      <button data-tab="theme" aria-pressed="true"><i data-icon="image"></i>主题风格</button>
+      <button data-tab="words"><i data-icon="pen"></i>祝福文案</button>
+      <button data-tab="fx"><i data-icon="magic"></i>动效配乐</button>
+    </nav>
+    <div id="warning" role="alert" hidden></div>
+    <div class="scroll">
+      <section id="theme">
+        <h2>画面主题<button class="link" id="shuffle"><i data-icon="shuffle"></i>随机搭配</button></h2>
+        <div class="filters" id="collections" aria-label="主题分类"></div>
+        <div id="scenes" class="grid" data-key="theme"></div>
+        <div class="match"><label><input id="match" type="checkbox" checked>搭配推荐文案</label><button class="link" id="suggest">套用本景文案</button></div>
+        <div class="line"></div>
+        <h2>题字字体</h2>
+        <div class="grid fonts" data-key="font">
+          <button data-value="brush">行书</button><button data-value="song">宋体</button><button data-value="kai">楷书</button><button data-value="sans">简黑</button>
+        </div>
+        <h2>文字颜色</h2>
+        <div id="inks" data-key="ink"></div>
+        <div class="line"></div>
+        <div class="row"><h2>描金边框</h2><input aria-label="描金边框" type="checkbox" name="frame" role="switch"></div>
+        <div class="row"><h2>自定义印章</h2><input name="seal" placeholder="无印章" aria-label="印章文字"><small>最多两字，留空隐藏</small></div>
+        <div class="line"></div>
+        <h2>自定义背景<button class="link" id="removePhoto" hidden>移除照片</button></h2>
+        <button id="upload"><i data-icon="image"></i><span>上传照片</span></button>
+        <label id="opacity" hidden>照片不透明度 <output></output><input type="range" min="0" max="100" name="bgOpacity"></label>
+        <div class="line"></div>
+        <button class="link" id="example"><i data-icon="undo"></i>恢复初始示例</button>
+      </section>
+      <section id="words" hidden>
+        <h2>选用祝福文案</h2>
+        <div class="filters" id="occasions" aria-label="文案分类"></div>
+        <div class="grid" id="presets"></div>
+        <div class="line"></div>
+        <h2>封面<button class="link" data-jump="intro">查看封面</button></h2>
+        <div class="pair"><label>收信人<input name="to" placeholder="如，朝朝"></label><label>年份<input name="year" inputmode="numeric"></label></div>
+        <div class="row">显示年份<input aria-label="显示年份" type="checkbox" name="showYear" role="switch"></div>
+        <label>封面题字<input name="coverHeading"></label>
+        <div class="pair"><label>寄语上句<input name="cover"></label><label>寄语下句<input name="coverNote"></label></div>
+        <div class="line"></div>
+        <h2>流转祝福<button class="link" data-jump="wish">预览短句</button></h2>
+        <label>每行一句，每句最多 12 字<textarea name="wishes" rows="5"></textarea></label>
+        <div class="line"></div>
+        <h2>尾页寄语<button class="link" data-jump="end">查看结尾</button></h2>
+        <div class="pair"><label>结尾题字<input name="title"></label><label>落款<input name="from" placeholder="署上你的名字"></label></div>
+        <label>祝福语 · 最多两行，每行 18 字<textarea name="message" rows="2"></textarea></label>
+        <div class="line"></div>
+        <h2>收信设置</h2>
+        <div class="pair"><label>开启按钮<input name="openLabel"></label><label>网页标题<input name="webTitle"></label></div>
+      </section>
+      <section id="fx" hidden>
+        <h2>画面动效<button class="link" id="testFx"><i data-icon="play"></i>从头播放</button></h2>
+        <div data-key="effect" class="grid"></div>
+        <label>动效密度 <output></output><input type="range" min="0" max="100" name="density"></label>
+        <div class="line"></div>
+        <h2>短句排版<button class="link" data-jump="wish">预览短句</button></h2>
+        <div data-key="layout" class="grid"></div>
+        <h2>祝福节奏</h2>
+        <div data-key="speed" class="grid"></div>
+        <div class="line"></div>
+        <h2>收尾方式<button class="link" data-jump="end">查看结尾</button></h2>
+        <div data-key="finale" class="grid"></div>
+        <div class="line"></div>
+        <h2>背景音乐<button id="listen" class="link">试听</button></h2>
+        <label>音乐链接<input type="url" name="music" placeholder="https://…"></label>
+        <small>填写你有权使用的音频直链。收信人点开祝福后联网播放。</small>
+        <button class="link" id="clearMusic">移除音乐</button>
+      </section>
+    </div>
+  </aside>
+</main>
+<dialog>
+  <h1>生成祝福<button id="close" aria-label="关闭"><i data-icon="close"></i></button></h1>
+  <button id="gift"><i data-icon="send"></i><span>保存动态贺卡<small>将 HTML 文件发给对方，用浏览器打开</small></span></button>
+  <button id="poster"><i data-icon="image"></i><span>保存当前画面<small>高清 PNG 图片 · 1080 × 1920</small></span></button>
+  <button id="share"><i data-icon="link"></i><span>复制分享链接<small id="linkNote">链接包含文案及照片，请只发给收信人</small></span></button>
+  <button id="json"><i data-icon="folder"></i><span>导出作品配置<small>保存为 JSON，之后可导入继续编辑</small></span></button>
+  <p id="exportNote"></p>
+</dialog>
+<input hidden type="file" id="file" accept=".json,application/json">
+<input hidden type="file" id="photo" accept="image/*">
+<audio id="audio" loop></audio>
+<div role="status" id="toast"></div>
+</body></html>
+
